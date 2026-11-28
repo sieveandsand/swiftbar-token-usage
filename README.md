@@ -59,51 +59,22 @@ You can use just one of the two. A provider that isn't set up is left out of the
 
 3. **Allow Keychain access when asked.** On the first Claude reading, macOS may ask whether `security` may access `Claude Code-credentials`. Choose **Always Allow** to avoid repeat prompts. Claude Code rotates that item, so the prompt can come back after it signs in again. If you deny access, the menu shows a Keychain message and the plugin waits an hour before it asks again. **Refresh now** retries sooner.
 
-## Everyday use
-
-- **Glance at the title** to see how close you are to each limit.
-- **Open the menu** for the full picture. Each provider lists every window it reports, with:
-  - a 20-cell bar (`█` used, `░` left), so it reads without color;
-  - the percentage used;
-  - the reset countdown and the reset time, which turn orange at 75% and red at 90%;
-  - when the reading was taken, and whether it is stale.
-- **Refresh now** fetches a new reading straight away. SwiftBar also refreshes the plugin every 5 minutes (the `5m` in the filename) and whenever you open the menu.
-- **Open Claude usage page** and **Open Codex usage page** go to [claude.ai/settings/usage](https://claude.ai/settings/usage) and [chatgpt.com/settings/usage](https://chatgpt.com/settings/usage?tab=overview).
-
-The windows come from what each service reports and are never hard-coded:
-
-- **Claude:** the 5-hour session, the weekly limit for all models, and model-scoped weekly limits, for example `seven_day_opus` or a Fable weekly limit on Max.
-- **Codex:** every window of every bucket in `rateLimitsByLimitId`, falling back to `rateLimits`. Labels come from the window length (300 min → `5h`, 10080 → `wk`, 43200 → `30d`, …). The title uses the tightest window of the main `codex` bucket, or of any bucket when that one is missing.
-
-If the menu-bar image can't be drawn, the title falls back to text, with the same `*` stale marker:
-
-```
-C 5h 36% · Cx wk 31%
-```
-
 ## Where the numbers come from
 
-**The menu never waits on the network.** Each SwiftBar run draws instantly from the local cache. When a reading is due, it starts a background worker (`swiftbar-token-usage.5m.py --fetch`). When the worker finishes, it asks SwiftBar to redraw through `swiftbar://refreshplugin`. A lock file keeps workers from overlapping.
+Each SwiftBar run draws from a local cache, so the menu never waits on the network; a background worker fetches new readings and asks SwiftBar to redraw.
 
-**Codex** comes from the Codex CLI itself. The plugin runs `codex -s read-only -a never app-server` and sends only two requests: `initialize` and `account/rateLimits/read`. It stops the CLI after 20 seconds. The Codex CLI handles its own login, and the plugin never touches `~/.codex/auth.json`. If the live read fails, the menu shows the newest `rate_limits` entry from your local Codex session logs (`~/.codex/sessions`), marked stale with its age.
-
-**Claude** comes from `GET https://api.anthropic.com/api/oauth/usage`, the endpoint behind Claude Code's own `/usage`. It uses the OAuth token that Claude Code keeps in the Keychain.
+- **Codex:** the plugin asks your Codex CLI for rate limits through a read-only `codex -s read-only -a never app-server` session. If that fails, it falls back to the newest reading in your local Codex session logs, marked stale.
+- **Claude:** the plugin calls `GET https://api.anthropic.com/api/oauth/usage`, the endpoint behind Claude Code's `/usage`, at most once every 5 minutes, honoring `Retry-After` and backing off on errors.
 
 > [!NOTE]
 > This Claude endpoint is undocumented. It could change or stop working without notice. If it does, the menu keeps showing the last good reading, marked stale, together with the error.
 
-To stay gentle on that endpoint, the plugin:
-
-- makes **at most one request every 5 minutes**, manual refreshes included;
-- honors `Retry-After` on HTTP 429, waiting at least 5 minutes. Without that header, it backs off from 10 minutes, doubling up to an hour;
-- shows "Open Claude Code to sign in again" on HTTP 401/403 or an expired token. It never refreshes the token itself, because Claude Code owns rotation.
-
 ## Privacy and security
 
-- **Your Claude token stays secret.** It is read from the Keychain read-only (`security find-generic-password -w`) and reaches the plugin only through the `security` output pipe. It is never printed, logged, cached, written, refreshed or put in process arguments. It is sent only in the request header, and HTTP redirects are refused, so it can't be forwarded elsewhere.
-- **Only usage numbers are cached.** They live in `~/Library/Caches/swiftbar-token-usage/` with owner-only permissions (`0700` folder, `0600` files). The title image cache, `title.json`, holds only the latest image and a hash of the numbers it shows. A cached title that doesn't look like a valid `image=` line is ignored and redrawn.
-- **It only reads.** The Codex app-server also offers methods that change state, such as consuming reset credits or logging out. The plugin never calls them.
-- **No telemetry.** The only network request the plugin makes itself is the Claude usage request above. Codex is queried through your own Codex CLI.
+- **Claude token:** read-only from the Keychain (`security find-generic-password -w`), sent only in the request header with redirects refused, and never printed, logged, cached, written, refreshed or put in process arguments. Claude Code owns token rotation.
+- **Codex:** queried read-only through your own CLI. The plugin never calls state-changing app-server methods and never touches `~/.codex/auth.json`.
+- **Cache:** only usage numbers and the title image, in `~/Library/Caches/swiftbar-token-usage/` with owner-only permissions.
+- **No telemetry:** the Claude usage request is the only network request the plugin makes itself.
 
 ## Troubleshooting
 
@@ -140,14 +111,6 @@ To try a live fetch from a terminal without SwiftBar:
 ```sh
 ./swiftbar-token-usage.5m.py --fetch                    # add --provider codex or --provider claude for one
 ./swiftbar-token-usage.5m.py                            # print what SwiftBar would show
-```
-
-### Showcase GIFs
-
-`docs/tools/render_showcase.py` regenerates the GIFs in `docs/assets/`. It feeds deterministic sample readings through the plugin's own parsers, title drawing and menu output, then draws the desktop, menu bar and menu around them in HTML. Headless Google Chrome takes the screenshots and ImageMagick 7 (`magick`) assembles the GIFs. These tools are needed only to rebuild the images, not to run the plugin. The script touches no network, Keychain, Codex CLI or usage cache.
-
-```sh
-python3 docs/tools/render_showcase.py
 ```
 
 ## License
