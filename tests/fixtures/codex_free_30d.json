@@ -1,0 +1,7 @@
+{
+  "rateLimits": {
+    "limitId": "codex", "planType": "free",
+    "primary": {"usedPercent": 87, "windowDurationMins": 43200, "resetsAt": 1797500000},
+    "secondary": null
+  }
+}

@@ -1,0 +1,5 @@
+{"timestamp":"2026-11-26T09:00:00.000Z","type":"session_meta","payload":{"id":"newest"}}
+{"timestamp":"2026-11-26T09:10:00.000Z","type":"event_msg","payload":{"type":"token_count","info":null,"rate_limits":{"limit_id":"codex","limit_name":null,"primary":{"used_percent":55.0,"window_minutes":10080,"resets_at":1796367997},"secondary":null,"plan_type":"plus"}}}
+{"timestamp":"2026-11-26T09:30:00.000Z","type":"event_msg","payload":{"type":"token_count","info":null,"rate_limits":{"limit_id":"codex","limit_name":null,"primary":{"used_percent":61.0,"window_minutes":10080,"resets_at":1796367997},"secondary":null,"plan_type":"plus"}}}
+{"timestamp":"2026-11-26T09:31:00.000Z","type":"event_msg","payload":{"type":"token_count","info":null,"rate_limits":{"limit_id":"premium","limit_name":null,"primary":null,"secondary":null,"plan_type":null}}}
+{"timestamp":"2026-11-26T09:32:00.000Z","type":"event_msg","payload":{"type":"token_count","rate_limits":{"limit_id":"codex","primary":{"used_pe

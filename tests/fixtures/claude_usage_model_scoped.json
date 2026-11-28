@@ -1,0 +1,13 @@
+{
+  "five_hour": {"utilization": 12.0, "resets_at": "2026-11-27T11:00:00Z"},
+  "seven_day": {"utilization": 30.0, "resets_at": "2026-12-01T17:00:00Z"},
+  "seven_day_opus": {"utilization": 55.0, "resets_at": "2026-12-01T17:00:00Z"},
+  "seven_day_sonnet": null,
+  "limits": [
+    {"kind": "weekly_scoped", "percent": 91, "resets_at": "2026-12-02T09:00:00Z",
+     "scope": {"model": {"display_name": "Fable"}}},
+    {"kind": "weekly_scoped", "percent": 55, "resets_at": "2026-12-01T17:00:00Z",
+     "scope": {"model": {"display_name": "Opus"}}},
+    {"kind": "monthly_spend", "percent": 5}
+  ]
+}

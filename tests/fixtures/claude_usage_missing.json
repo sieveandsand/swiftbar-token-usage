@@ -1,0 +1,6 @@
+{
+  "five_hour": null,
+  "seven_day": {"resets_at": "2026-12-01T17:00:00Z"},
+  "seven_day_oauth_apps": {"utilization": 7.0, "resets_at": "2026-12-01T17:00:00Z"},
+  "seven_day_cowork": "not-a-window"
+}

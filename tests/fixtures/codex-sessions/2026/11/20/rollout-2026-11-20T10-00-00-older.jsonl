@@ -1,0 +1,2 @@
+{"timestamp":"2026-11-20T10:00:00.000Z","type":"session_meta","payload":{"id":"older"}}
+{"timestamp":"2026-11-20T10:05:00.000Z","type":"event_msg","payload":{"type":"token_count","info":null,"rate_limits":{"limit_id":"codex","limit_name":null,"primary":{"used_percent":48.0,"window_minutes":10080,"resets_at":1796367997},"secondary":null,"plan_type":"plus"}}}

@@ -1,0 +1,8 @@
+{
+  "rateLimits": {
+    "limitId": "codex", "planType": "plus",
+    "primary": null,
+    "secondary": {"windowDurationMins": 300, "resetsAt": null}
+  },
+  "rateLimitsByLimitId": null
+}
